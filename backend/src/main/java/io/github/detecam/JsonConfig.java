@@ -56,6 +56,12 @@ class JsonConfig {
             ModelConverters.getInstance().read(ErrorBody.class).forEach(api.getComponents()::addSchemas);
             api.getPaths().forEach((path, item) -> item.readOperations().forEach(operation -> {
                 addErrors(operation, List.of("400", "401"));
+                if (operation.getRequestBody() != null) {
+                    addErrors(operation, List.of("413"));
+                }
+                if (path.endsWith("/auth/login")) {
+                    addErrors(operation, List.of("429"));
+                }
                 if (path.contains("{id}")) {
                     addErrors(operation, List.of("403", "404"));
                 }
@@ -71,6 +77,8 @@ class JsonConfig {
                 case "400" -> "요청이 잘못됨(bad_request)";
                 case "401" -> "로그인이 필요함(unauthorized)";
                 case "403" -> "다른 사람의 점검(forbidden)";
+                case "413" -> "요청이 2 MB보다 큼(too_large)";
+                case "429" -> "로그인을 너무 많이 틀림(too_many_requests)";
                 default -> "없음(not_found)";
             };
             operation.getResponses().addApiResponse(status, new ApiResponse().description(meaning).content(content));

@@ -15,6 +15,17 @@ spring:
     deserialization:
       # 모르는 필드는 거절한다. MAC 원본이나 좌석 정보가 조용히 들어올 자리를 두지 않는다
       fail-on-unknown-properties: true
+      accept-float-as-int: false      # 2.7번 자리를 2번으로 바꿔 저장하지 않는다
+    # 종류가 다른 값도 짐작해서 바꾸지 않고 거절한다: 글 "1", 참거짓 자리의 7, 정해진 이름 자리의 0
+    mapper:
+      allow-coercion-of-scalars: false
+    datatype:
+      enum:
+        fail-on-numbers-for-enums: true
+    factory:
+      constraints:
+        read:
+          max-document-length: 2000000  # 요청 하나는 2 MB까지. 큰 요청 몇 개로 메모리가 바닥나지 않게 한다
   web:
     locale: ko_KR                     # 값이 잘못됐다는 설명을 한국어로 만든다
     locale-resolver: fixed
@@ -28,6 +39,8 @@ springdoc:
 detecam:
   jwt-secret: ${DETECAM_JWT_SECRET}
   token-hours: 24
+  # 서버를 여는 주소. 이 컴퓨터에서만 열 때(127.0.0.1)가 아니면 공개된 예시 비밀값으로는 켜지지 않는다
+  listen: ${DETECAM_LISTEN:0.0.0.0}
   storage-folder: ${DETECAM_STORAGE_FOLDER:./data}
   # 1차에는 가입 화면이 없다. 켤 때 이 두 계정이 없으면 만든다
   admin:

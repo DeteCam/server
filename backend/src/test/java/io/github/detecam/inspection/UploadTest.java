@@ -15,6 +15,7 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -23,6 +24,7 @@ import io.github.detecam.TestApi;
 import io.github.detecam.TestApi.Answer;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.util.RawValue;
 
 /** 점검 올리기(FR-2): 올린 이름과 값이 그대로 돌아오고, 몇 번을 보내도 하나만 생긴다. */
 @ServerTest
@@ -144,6 +146,54 @@ class UploadTest {
         Answer refused = api.post(token, path + "/estimates", body);
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.message()).contains("99번 기기");
+    }
+
+    /** 받아 두면 DB에서 터지거나 웹 화면과 앱이 읽지 못하는 값, 짐작해서 바꿔야 하는 값. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
+            "observations | pps           | 1e999",
+            "observations | pps           | \"Infinity\"",
+            "observations | features      | [\"NaN\"]",
+            "observations | features      | [1e999]",
+            "observations | reasons       | [\"a\\u0000b\"]",
+            "observations | judged        | 0",
+            "observations | csi_available | 7",
+            "observations | channel       | 6.5",
+            "estimates    | map_spread_m  | 1e999",
+            "estimates    | note          | \"a\\u0000b\"",
+            "spots        | seq           | 2.7",
+            "spots        | seq           | \"1\"",
+            "spots        | x             | \"0.5\""})
+    void aValueThatCannotBeKeptAsItIsIsRefused(String list, String field, String value) {
+        ObjectNode fake = fake("lodging_one_camera.json");
+        String path = api.upload(token, fake);
+        JsonNode before = api.get(token, path).body();
+        ((ObjectNode) fake.get(list).get(0)).putRawValue(field, new RawValue(value));
+        ObjectNode body = json("{}");
+        body.set(list, fake.get(list));
+        Answer refused = api.post(token, path + "/" + list, body);
+        assertThat(refused.status()).isEqualTo(400);
+        assertThat(refused.message()).startsWith(list + "[0]." + field);
+        assertThat(api.get(token, path).body()).isEqualTo(before);
+    }
+
+    @ParameterizedTest
+    @ValueSource(longs = {1798020000L, 9_000_000_000_000_000L})
+    void aTimeThatIsNotInMillisecondsIsRefused(long time) {
+        ObjectNode fake = fake("lodging_one_camera.json");
+        String path = api.upload(token, fake);
+        ObjectNode finish = json("{\"status\": \"done\"}").put("ended_at", time);
+        assertThat(api.put(token, path, finish).message()).startsWith("ended_at: ").contains("밀리초");
+        ObjectNode inspection = ((ObjectNode) fake.get("inspection")).put("phone_time_ms", time);
+        inspection.put("inspection_id", UUID.randomUUID().toString()).put("room_id", 1);
+        assertThat(api.post(token, "/inspections", inspection).message()).startsWith("phone_time_ms: ");
+    }
+
+    @Test
+    void aRequestOverTwoMegabytesIsRefused() {
+        Answer refused = api.login("a@example.com", "x".repeat(2_000_001));
+        assertThat(refused.status()).isEqualTo(413);
+        assertThat(refused.error()).isEqualTo("too_large");
     }
 
     private static <T> List<T> atOnce(Callable<T> request) throws Exception {

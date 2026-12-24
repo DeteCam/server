@@ -4,13 +4,13 @@ import java.util.List;
 import java.util.UUID;
 
 import io.github.detecam.NoMacAddress;
+import io.github.detecam.PhoneTime;
 import io.github.detecam.receiver.Firmware;
 import io.github.detecam.receiver.Receiver;
 import io.github.detecam.room.Room;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 /** /inspections에서 주고받는 요청과 답. 시각은 모두 phone_time_ms와 같은 1970년부터의 밀리초다. 답에서 빈 값은 필드째 빠진다. */
@@ -19,7 +19,7 @@ final class InspectionMessages {
     }
 
     /** serial, firmware, model, calibration은 수신기의 GET /status에서 받은 그대로다. model은 없을 수 있다. */
-    record NewInspection(@NotNull UUID inspectionId, @NotNull @Positive Long phoneTimeMs, @NotNull Long roomId,
+    record NewInspection(@NotNull UUID inspectionId, @NotNull @PhoneTime Long phoneTimeMs, @NotNull Long roomId,
                          @NotBlank @Size(max = 50) @NoMacAddress String serial, @NotNull @Valid Firmware firmware,
                          @Valid ModelVersion model,
                          @NotNull @Size(max = 100) List<@NotNull @Valid Calibration> calibration) {
@@ -29,7 +29,7 @@ final class InspectionMessages {
     }
 
     /** status는 done(마침)이나 aborted(그만둠)다. */
-    record Finish(@NotNull InspectionEntity.Status status, @NotNull @Positive Long endedAt) {
+    record Finish(@NotNull InspectionEntity.Status status, @NotNull @PhoneTime Long endedAt) {
     }
 
     record Spots(@NotNull @Size(max = 1000) List<@NotNull @Valid Spot> spots) {

@@ -21,7 +21,8 @@ services:
     env_file: .env
     environment:
       DETECAM_DB_URL: jdbc:postgresql://database:5432/detecam
-    ports: ['8080:8080']
+      DETECAM_LISTEN: ${DETECAM_LISTEN:-127.0.0.1}
+    ports: ['${DETECAM_LISTEN:-127.0.0.1}:8080:8080']   # .env에서 바꾸지 않으면 이 컴퓨터에서만 붙는다
     volumes: ['files:/data']
     depends_on:
       database: { condition: service_healthy }

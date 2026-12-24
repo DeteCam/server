@@ -11,7 +11,8 @@ export function InspectionPage() {
   const { id = '' } = useParams()
   const { data, error } = useLoaded(async () => {
     const inspection = await getInspection(id)
-    return { inspection, outline: inspection.has_outline ? await getOutline(id) : null }
+    // 윤곽 파일만 없어졌을 때도 나머지 결과는 보인다
+    return { inspection, outline: inspection.has_outline ? await getOutline(id).catch(() => null) : null }
   }, id)
   if (error) return <p role="alert" className="error">{error}</p>
   if (!data) return <p className="quiet">불러오는 중</p>
@@ -59,7 +60,7 @@ export function InspectionPage() {
 
       <section>
         <h2>방 평면</h2>
-        {!found && <p>방 윤곽이 없어 벽을 그리지 못했습니다. 자리와 추정 위치는 앱의 좌표 그대로입니다.</p>}
+        {!found && <p>방 윤곽{inspection.has_outline && !outline ? '을 불러오지 못해' : '이 없어'} 벽을 그리지 못했습니다. 자리와 추정 위치는 앱의 좌표 그대로입니다.</p>}
         <RoomPlan frame={frame} size={found ? room.size : null} outline={outline} spots={inspection.spots}
           estimates={estimates} />
       </section>
