@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * 로그인
-         * @description 받은 access_token을 다른 요청의 Authorization: Bearer 뒤에 붙인다.
+         * @description 받은 access_token을 다른 요청의 Authorization: Bearer 뒤에 붙인다. 같은 계정으로 10번 틀리면 5분 동안 429로 답한다.
          */
         post: operations["login"];
         delete?: never;
@@ -477,6 +477,24 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
+            /** @description 요청이 2 MB보다 큼(too_large) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description 로그인을 너무 많이 틀림(too_many_requests) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
         };
     };
     listInspections: {
@@ -552,6 +570,15 @@ export interface operations {
             };
             /** @description 로그인이 필요함(unauthorized) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description 요청이 2 MB보다 큼(too_large) */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -677,6 +704,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
+            /** @description 요청이 2 MB보다 큼(too_large) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
         };
     };
     saveEstimates: {
@@ -737,6 +773,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
+            /** @description 요청이 2 MB보다 큼(too_large) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
         };
     };
     saveObservations: {
@@ -790,6 +835,15 @@ export interface operations {
             };
             /** @description 없음(not_found) */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description 요청이 2 MB보다 큼(too_large) */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -915,6 +969,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
+            /** @description 요청이 2 MB보다 큼(too_large) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
         };
     };
     saveSpots: {
@@ -968,6 +1031,15 @@ export interface operations {
             };
             /** @description 없음(not_found) */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description 요청이 2 MB보다 큼(too_large) */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1048,6 +1120,15 @@ export interface operations {
             };
             /** @description 로그인이 필요함(unauthorized) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description 요청이 2 MB보다 큼(too_large) */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };

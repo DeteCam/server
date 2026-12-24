@@ -122,6 +122,28 @@ class AccessTest {
         assertThat(api.get(owner, path).body()).isEqualTo(before);
     }
 
+    @Test
+    void afterTenWrongPasswordsEvenTheRightOneHasToWait() {
+        String email = anotherInspector();
+        for (int i = 0; i < LoginAttempts.LIMIT; i++) {
+            assertThat(api.login(email, "wrong-password").status()).isEqualTo(401);
+        }
+        Answer refused = api.login(" " + email.toUpperCase(), ServerTest.PASSWORD);
+        assertThat(refused.status()).isEqualTo(429);
+        assertThat(refused.error()).isEqualTo("too_many_requests");
+        assertThat(api.login(anotherInspector(), ServerTest.PASSWORD).status()).isEqualTo(200);
+    }
+
+    @Test
+    void theRightPasswordStartsTheCountAgain() {
+        String email = anotherInspector();
+        for (int i = 0; i < 3 * LoginAttempts.LIMIT; i++) {
+            boolean right = i % 5 == 4;
+            assertThat(api.login(email, right ? ServerTest.PASSWORD : "wrong-password").status())
+                    .isEqualTo(right ? 200 : 401);
+        }
+    }
+
     private String anotherInspector() {
         String email = UUID.randomUUID() + "@example.com";
         users.save(new AppUser(email, passwords.encode(ServerTest.PASSWORD), Role.inspector));

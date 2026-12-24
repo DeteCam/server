@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -18,6 +19,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import jakarta.validation.constraints.NotNull;
 import tools.jackson.core.JacksonException;
+import tools.jackson.core.exc.StreamConstraintsException;
 import tools.jackson.databind.DatabindException;
 import tools.jackson.databind.exc.InvalidFormatException;
 import tools.jackson.databind.exc.UnrecognizedPropertyException;
@@ -34,6 +36,8 @@ public class ApiErrors extends ResponseEntityExceptionHandler {
                 case 401 -> "unauthorized";
                 case 403 -> "forbidden";
                 case 404 -> "not_found";
+                case 413 -> "too_large";
+                case 429 -> "too_many_requests";
                 default -> status.is4xxClientError() ? "bad_request" : "internal";
             };
             return new ErrorBody(name, message);
@@ -64,8 +68,18 @@ public class ApiErrors extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException e,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        if (e.getCause() instanceof StreamConstraintsException) {
+            HttpStatus tooLarge = HttpStatus.CONTENT_TOO_LARGE;
+            return ResponseEntity.status(tooLarge).body(ErrorBody.of(tooLarge, "요청이 너무 큽니다"));
+        }
         String message = e.getCause() instanceof JacksonException cause ? unreadable(cause) : "본문이 없습니다";
         return ResponseEntity.status(status).body(ErrorBody.of(status, message));
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleTypeMismatch(TypeMismatchException e, HttpHeaders headers,
+            HttpStatusCode status, WebRequest request) {
+        return ResponseEntity.status(status).body(ErrorBody.of(status, e.getPropertyName() + ": 받을 수 없는 값입니다"));
     }
 
     @Override
@@ -85,7 +99,7 @@ public class ApiErrors extends ResponseEntityExceptionHandler {
         if (e instanceof InvalidFormatException wrong && wrong.getTargetType().isEnum()) {
             return where + ": " + List.of(wrong.getTargetType().getEnumConstants()) + " 가운데 하나여야 합니다";
         }
-        return where + ": 값의 종류가 맞지 않습니다";
+        return where + ": 받을 수 없는 값입니다";
     }
 
     private static String path(List<JacksonException.Reference> references) {

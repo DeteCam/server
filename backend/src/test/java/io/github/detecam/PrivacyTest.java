@@ -90,8 +90,14 @@ class PrivacyTest {
         ((ObjectNode) note.at("/estimates/0")).put("note", "공유기 옆\n02-00-00-00-00-01");
         assertRefused(api.post(token, path + "/estimates", note), "MAC 주소는 넣을 수 없습니다");
 
-        assertRefused(api.post(token, "/rooms", json("""
-                {"name": "02:00:00:00:00:01", "space": "lodging", "size": [4.4, 5.2, 2.5]}""")), "name: MAC 주소는");
+        for (String name : List.of(mac, "공유기 0200.0000.0001 옆", "020000000001", "02000000000A")) {
+            ObjectNode room = json("{\"space\": \"lodging\", \"size\": [4.4, 5.2, 2.5]}").put("name", name);
+            assertRefused(api.post(token, "/rooms", room), "name: MAC 주소는");
+        }
+        for (String name : List.of("숙소 2026.12.24", "010-1234-5678", "0200000000011")) {
+            ObjectNode room = json("{\"space\": \"lodging\", \"size\": [4.4, 5.2, 2.5]}").put("name", name);
+            assertThat(api.post(token, "/rooms", room).status()).as(name).isEqualTo(200);
+        }
     }
 
     private static ObjectNode observations(ObjectNode fake) {

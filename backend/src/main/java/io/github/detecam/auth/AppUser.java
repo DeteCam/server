@@ -35,6 +35,10 @@ public class AppUser {
         return email;
     }
 
+    void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
     String passwordHash() {
         return passwordHash;
     }
