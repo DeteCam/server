@@ -3,7 +3,9 @@
 > **이 문서로 알 수 있는 것**: 점검 기록을 받아 보여 주는 서버를 켜는 법, 시험하는 법, 폴더 구조, 만들면서 정한 것.
 > **상태**: 2026-12-24 기준 1차 범위 가운데 뼈대, 표 7개, 로그인, 점검 올리기와 조회, 웹 화면 3개, 개인정보 검사를 만들었습니다. 가짜 수신기의 점검으로 확인했고, 앱과는 아직 잇지 않았습니다.
 
-앱이 마친 점검을 받아 저장하고, 웹 화면으로 보여 줍니다. 측정은 서버 없이 끝나므로 서버가 꺼져 있어도 점검에는 지장이 없습니다. 무엇을 왜 만드는지는 docs의 [서버 스펙](https://github.com/DeteCam/docs/blob/main/specs/001-server-cloud/spec.md)에, 순서는 [계획](https://github.com/DeteCam/docs/blob/main/specs/001-server-cloud/plan.md)에 있습니다.
+앱이 마친 점검을 받아 저장하고, 웹 화면으로 보여 줍니다. 측정은 서버 없이 끝나므로 서버가 꺼져 있어도 점검에는 지장이 없습니다. 무엇을 왜 만드는지는 docs의 [서버 스펙](https://github.com/DeteCam/docs/blob/main/specs/001-server-cloud/spec.md)에, 순서는 [계획](https://github.com/DeteCam/docs/blob/main/specs/001-server-cloud/plan.md)에, 남은 일은 [서버 할 일](https://github.com/DeteCam/docs/blob/main/specs/001-server-cloud/tasks.md)에 있습니다.
+
+처음 왔다면 [docs의 README](https://github.com/DeteCam/docs/blob/main/README.md)부터 봅니다. 일하는 규칙은 [AGENTS.md](AGENTS.md)에, 앱이 올리는 값의 뜻은 app의 [API 필드](https://github.com/DeteCam/app/blob/main/docs/앱_수신기_API_필드.md)에 있습니다.
 
 ## 1. 켜기
 
@@ -164,6 +166,7 @@ docker compose run --rm check_privacy sh /privacy_check/test_check_privacy.sh
 ## 7. 아직 없는 것
 
 - 앱과 잇기.
+- 검토에서 찾은 고칠 것 셋: 끝난 시각, Pico 버전, 방 목록. [서버 할 일](https://github.com/DeteCam/docs/blob/main/specs/001-server-cloud/tasks.md) 1절과 2절에 있습니다.
 - 계정을 더 만들거나 비밀번호를 바꾸는 화면, `hw_rev`를 적는 화면.
 - 2차 범위: AWS 배포, HTTPS, 모델 등록부.
 
