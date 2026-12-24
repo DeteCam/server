@@ -1,0 +1,207 @@
+{
+  "about": "가짜 수신기의 시나리오 '숙소_카메라_한_대'를 처음부터 끝까지 잰 점검. 실제로 잰 값이 아니다",
+  "room": {"name": "가짜 숙소 301호", "space": "lodging", "size": [4.4, 5.2, 2.5]},
+  "inspection": {
+    "inspection_id": "7c0e2f4a-5b1d-4e8f-9a36-1d2c3b4a5f60",
+    "phone_time_ms": 1798020000000,
+    "serial": "DC-01",
+    "firmware": {"daemon": "0.1.0", "pico": "0.1.0"},
+    "model": {"version": "0.1.0", "sha256": "ca56847038f3f329524caec5a86e14865f49918d68094c90dd021a5e67b927f6"},
+    "calibration": [
+      {
+        "band": "2.4",
+        "channels": [1, 6, 11],
+        "surface": "dielectric",
+        "version": "0",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "band": "2.4",
+        "channels": [1, 6, 11],
+        "surface": "metal",
+        "version": "0",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ]
+  },
+  "outline": {
+    "planes": [
+      {"type": "wall", "point": [-1.96, 0.386, -0.05], "normal": [0.956, 0.292, 0.0]},
+      {"type": "wall", "point": [2.715, 0.143, 0.15], "normal": [-0.956, -0.292, 0.0]},
+      {"type": "wall", "point": [0.713, -1.515, -0.15], "normal": [-0.292, 0.956, 0.0]},
+      {"type": "wall", "point": [-1.286, 3.311, -0.25], "normal": [0.292, -0.956, 0.0]},
+      {"type": "floor", "point": [-0.536, -0.851, -1.25], "normal": [0.0, 0.0, 1.0]}
+    ],
+    "furniture_tops": [
+      {"points": [[-0.255, 0.28, -0.5], [0.319, 0.456, -0.5], [0.144, 1.03, -0.5], [-0.43, 0.854, -0.5]]},
+      {"points": [[0.956, 3.16, -0.7], [1.626, 3.365, -0.7], [1.421, 4.034, -0.7], [0.752, 3.83, -0.7]]},
+      {"points": [[1.695, 1.086, -0.53], [2.269, 1.261, -0.53], [1.86, 2.6, -0.53], [1.286, 2.424, -0.53]]}
+    ],
+    "wall_spots": [
+      {"x": -2.194, "y": 1.151, "z": -0.05, "yaw": 17.0},
+      {"x": -2.194, "y": 1.151, "z": 0.65, "yaw": 17.0},
+      {"x": 2.423, "y": 1.099, "z": -0.05, "yaw": -163.0},
+      {"x": 2.072, "y": 2.247, "z": 0.65, "yaw": -163.0},
+      {"x": 0.149, "y": 3.75, "z": 0.65, "yaw": -73.0},
+      {"x": 1.669, "y": -1.223, "z": 0.65, "yaw": 107.0}
+    ],
+    "obstacles": [{"points": [[2.434, -0.989, -1.25], [2.083, 0.159, -1.25], [2.083, 0.159, 0.75], [2.434, -0.989, 0.75]]}]
+  },
+  "spots": [
+    {
+      "seq": 1,
+      "x": -0.802,
+      "y": -1.351,
+      "z": -0.3,
+      "yaw": 62.0,
+      "pitch": 0.6,
+      "roll": -0.4,
+      "pose_error": {"xy": 0.05, "z": 0.025, "yaw": 1.5, "tilt": 1.0},
+      "kind": "furniture",
+      "surface": "dielectric"
+    },
+    {
+      "seq": 2,
+      "x": -2.0,
+      "y": 2.57,
+      "z": -0.3,
+      "yaw": -28.0,
+      "pitch": 0.6,
+      "roll": -0.4,
+      "pose_error": {"xy": 0.05, "z": 0.025, "yaw": 1.5, "tilt": 1.0},
+      "kind": "furniture",
+      "surface": "dielectric"
+    },
+    {
+      "seq": 3,
+      "x": 2.07,
+      "y": 2.25,
+      "z": 0.65,
+      "yaw": -163.0,
+      "pitch": 0.6,
+      "roll": -0.4,
+      "pose_error": {"xy": 0.05, "z": 0.025, "yaw": 1.5, "tilt": 1.0},
+      "kind": "wall_mount",
+      "surface": "dielectric"
+    },
+    {
+      "seq": 4,
+      "x": 2.42,
+      "y": 1.1,
+      "z": -0.05,
+      "yaw": -163.0,
+      "pitch": 0.6,
+      "roll": -0.4,
+      "pose_error": {"xy": 0.05, "z": 0.025, "yaw": 1.5, "tilt": 1.0},
+      "kind": "wall_mount",
+      "surface": "dielectric"
+    }
+  ],
+  "observations": [
+    {
+      "device_id": 2,
+      "band": "2.4",
+      "channel": 6,
+      "oui": "02:00:00",
+      "mac_hash": "d6a00fdeba5920f7",
+      "pps": 28.4,
+      "features": [
+        0.9911, 0.4564, 0.1782, 0.4889, 0.2311, 0.9087, 0.3442, 0.4675, 0.8551, 0.9109, 0.2611, 0.5817, 0.9492,
+        0.6187, 0.1775, 0.5934, 0.1392, 0.6679, 0.8984, 0.3628, 0.8244, 0.5297, 0.1418, 0.5679, 0.4831
+      ],
+      "camera_prob": 0.91,
+      "judged": "camera",
+      "reasons": ["올림 위주", "일정한 간격"],
+      "csi_available": true,
+      "measurements": [
+        {
+          "measure_id": 1,
+          "spot": 1,
+          "device_id": 2,
+          "state": "done",
+          "fail_reason": null,
+          "map_spread_deg": 6.0,
+          "confidence": "high"
+        },
+        {
+          "measure_id": 2,
+          "spot": 2,
+          "device_id": 2,
+          "state": "done",
+          "fail_reason": null,
+          "map_spread_deg": 7.0,
+          "confidence": "high"
+        },
+        {
+          "measure_id": 3,
+          "spot": 3,
+          "device_id": 2,
+          "state": "done",
+          "fail_reason": null,
+          "map_spread_deg": 8.0,
+          "confidence": "high"
+        },
+        {
+          "measure_id": 4,
+          "spot": 4,
+          "device_id": 2,
+          "state": "done",
+          "fail_reason": null,
+          "map_spread_deg": 5.0,
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "device_id": 3,
+      "band": "5",
+      "channel": 36,
+      "oui": "02:00:00",
+      "mac_hash": "ffc7a4bca85f0369",
+      "pps": 14.0,
+      "features": [
+        0.5455, 0.5918, 0.5233, 0.6972, 0.3324, 0.3366, 0.9169, 0.1593, 0.3367, 0.1968, 0.6887, 0.9888, 0.04787,
+        0.2796, 0.7219, 0.3469, 0.1702, 0.09872, 0.8523, 0.8934, 0.7451, 0.9019, 0.5844, 0.2927, 0.4343
+      ],
+      "camera_prob": 0.47,
+      "judged": "unsure",
+      "reasons": ["올림과 내림이 비슷함"],
+      "csi_available": true,
+      "measurements": []
+    },
+    {
+      "device_id": 1,
+      "band": "2.4",
+      "channel": 1,
+      "oui": "02:00:00",
+      "mac_hash": "d3652efa3811064e",
+      "pps": 6.2,
+      "features": [
+        0.2063, 0.2272, 0.6586, 0.3174, 0.2025, 0.5061, 0.5583, 0.2324, 0.6271, 0.7113, 0.3407, 0.1563, 0.05873,
+        0.9796, 0.1209, 0.8095, 0.8721, 0.4007, 0.7646, 0.9222, 0.8276, 0.4278, 0.03433, 0.05384, 0.1488
+      ],
+      "camera_prob": 0.08,
+      "judged": "other",
+      "reasons": ["내림 위주"],
+      "csi_available": true,
+      "measurements": []
+    }
+  ],
+  "estimates": [
+    {
+      "device_id": 2,
+      "x": 1.85,
+      "y": 2.12,
+      "z": 1.0,
+      "azimuth": 119.3,
+      "elevation": 41.9,
+      "from_spot": 4,
+      "zone": {"min": [1.47, 1.74, 0.7], "max": [2.18, 2.48, 1.25]},
+      "map_spread_m": 0.2,
+      "confidence": "high",
+      "suspect_desks": [],
+      "method_ver": "0.1.0-fake"
+    }
+  ],
+  "finish": {"status": "done", "ended_at": 1798020840000}
+}

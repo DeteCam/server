@@ -1,0 +1,62 @@
+# 로컬에서 서버와 DB를 함께 켠다: docker compose up --build
+# 처음 한 번은 .env.example을 .env로 복사한다
+name: detecam
+
+services:
+  database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: detecam
+      POSTGRES_USER: detecam
+      POSTGRES_PASSWORD: ${DETECAM_DB_PASSWORD:?.env.example을 .env로 복사하세요}
+    ports: ['127.0.0.1:15432:5432']     # 이 컴퓨터에서만 붙는다
+    volumes: ['database:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', 'localhost', '-U', 'detecam']
+      interval: 2s
+      retries: 30
+
+  server:
+    build: .
+    env_file: .env
+    environment:
+      DETECAM_DB_URL: jdbc:postgresql://database:5432/detecam
+    ports: ['8080:8080']
+    volumes: ['files:/data']
+    depends_on:
+      database: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8080/login']
+      interval: 3s
+      retries: 40
+
+  # 가짜 점검 세 건을 앱과 같은 차례로 올린다: docker compose run --rm fake_inspections
+  fake_inspections:
+    image: node:22-alpine
+    profiles: [fake]
+    environment:
+      SERVER_URL: http://server:8080
+      DETECAM_INSPECTOR_EMAIL: ${DETECAM_INSPECTOR_EMAIL:-}
+      DETECAM_INSPECTOR_PASSWORD: ${DETECAM_INSPECTOR_PASSWORD:-}
+    volumes: ['./fake_inspections:/fake_inspections:ro']
+    command: node /fake_inspections/upload_fake_inspections.mjs
+    depends_on:
+      server: { condition: service_healthy }
+
+  # DB와 저장한 파일에 개인정보가 없는지 훑는다: docker compose run --rm check_privacy
+  check_privacy:
+    image: postgres:16-alpine
+    profiles: [check]
+    environment:
+      PGHOST: database
+      PGDATABASE: detecam
+      PGUSER: detecam
+      PGPASSWORD: ${DETECAM_DB_PASSWORD:-}
+    volumes: ['./privacy_check:/privacy_check:ro', 'files:/files:ro']
+    command: sh /privacy_check/check_privacy.sh
+    depends_on:
+      server: { condition: service_healthy }
+
+volumes:
+  database:
+  files:

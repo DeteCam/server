@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: detecam-server
+  datasource:
+    url: ${DETECAM_DB_URL:jdbc:postgresql://localhost:15432/detecam}
+    username: ${DETECAM_DB_USER:detecam}
+    password: ${DETECAM_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate        # 표는 Flyway가 만든다. 코드와 표가 다르면 켜지지 않는다
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: non_null
+    deserialization:
+      # 모르는 필드는 거절한다. MAC 원본이나 좌석 정보가 조용히 들어올 자리를 두지 않는다
+      fail-on-unknown-properties: true
+  web:
+    locale: ko_KR                     # 값이 잘못됐다는 설명을 한국어로 만든다
+    locale-resolver: fixed
+
+springdoc:
+  writer-with-order-by-keys: true     # 저장소에 둔 openapi.json과 견줄 수 있게 차례를 고정한다
+  default-produces-media-type: application/json
+  swagger-ui:
+    path: /swagger-ui.html
+
+detecam:
+  jwt-secret: ${DETECAM_JWT_SECRET}
+  token-hours: 24
+  storage-folder: ${DETECAM_STORAGE_FOLDER:./data}
+  # 1차에는 가입 화면이 없다. 켤 때 이 두 계정이 없으면 만든다
+  admin:
+    email: ${DETECAM_ADMIN_EMAIL}
+    password: ${DETECAM_ADMIN_PASSWORD}
+  inspector:
+    email: ${DETECAM_INSPECTOR_EMAIL}
+    password: ${DETECAM_INSPECTOR_PASSWORD}

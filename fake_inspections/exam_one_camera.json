@@ -1,0 +1,160 @@
+{
+  "about": "가짜 수신기의 시나리오 '시험실_카메라_한_대'를 앞벽 두 자리에서 잰 점검. 실제로 잰 값이 아니다",
+  "room": {"name": "가짜 시험실 A", "space": "exam", "size": [4.4, 5.2, 2.5]},
+  "inspection": {
+    "inspection_id": "2b9d6c1e-0f47-4a3b-8c52-6e7f8091a2b3",
+    "phone_time_ms": 1797933600000,
+    "serial": "DC-01",
+    "firmware": {"daemon": "0.1.0", "pico": "0.1.0"},
+    "model": {"version": "0.1.0", "sha256": "ca56847038f3f329524caec5a86e14865f49918d68094c90dd021a5e67b927f6"},
+    "calibration": [
+      {
+        "band": "2.4",
+        "channels": [1, 6, 11],
+        "surface": "dielectric",
+        "version": "0",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "band": "2.4",
+        "channels": [1, 6, 11],
+        "surface": "metal",
+        "version": "0",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ]
+  },
+  "outline": {
+    "planes": [
+      {"type": "wall", "point": [-0.141, 2.743, 0.1], "normal": [0.978, 0.208, 0.0]},
+      {"type": "wall", "point": [4.496, 2.093, 0.3], "normal": [-0.978, -0.208, 0.0]},
+      {"type": "wall", "point": [2.356, 0.616, 0.0], "normal": [-0.208, 0.978, 0.0]},
+      {"type": "wall", "point": [0.786, 5.598, -0.1], "normal": [0.208, -0.978, 0.0]},
+      {"type": "floor", "point": [1.17, 1.386, -1.1], "normal": [0.0, 0.0, 1.0]}
+    ]
+  },
+  "spots": [
+    {
+      "seq": 1,
+      "x": 0.862,
+      "y": 0.912,
+      "z": -0.15,
+      "yaw": 57.0,
+      "pitch": 0.6,
+      "roll": -0.4,
+      "pose_error": {"xy": 0.05, "z": 0.025, "yaw": 1.5, "tilt": 1.0},
+      "kind": "furniture",
+      "surface": "dielectric"
+    },
+    {
+      "seq": 2,
+      "x": 0.01,
+      "y": 4.922,
+      "z": -0.15,
+      "yaw": -33.0,
+      "pitch": 0.6,
+      "roll": -0.4,
+      "pose_error": {"xy": 0.05, "z": 0.025, "yaw": 1.5, "tilt": 1.0},
+      "kind": "furniture",
+      "surface": "dielectric"
+    }
+  ],
+  "observations": [
+    {
+      "device_id": 2,
+      "band": "2.4",
+      "channel": 11,
+      "oui": "02:00:00",
+      "mac_hash": "41ac9cc1c0cb87a8",
+      "pps": 24.1,
+      "features": [
+        0.8575, 0.8908, 0.6705, 0.681, 0.4878, 0.7164, 0.6735, 0.08622, 0.0278, 0.9794, 0.8938, 0.625, 0.9309,
+        0.7729, 0.3424, 0.3928, 0.0859, 0.9611, 0.04556, 0.04921, 0.965, 0.6568, 0.1911, 0.5975, 0.5237
+      ],
+      "camera_prob": 0.88,
+      "judged": "camera",
+      "reasons": ["올림 위주", "일정한 간격"],
+      "csi_available": true,
+      "measurements": [
+        {
+          "measure_id": 1,
+          "spot": 1,
+          "device_id": 2,
+          "state": "done",
+          "fail_reason": null,
+          "map_spread_deg": 6.0,
+          "confidence": "high"
+        },
+        {
+          "measure_id": 2,
+          "spot": 2,
+          "device_id": 2,
+          "state": "done",
+          "fail_reason": null,
+          "map_spread_deg": 7.0,
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "device_id": 3,
+      "band": "2.4",
+      "channel": 11,
+      "oui": "02:00:00",
+      "mac_hash": "9d6c4816741dc089",
+      "pps": 9.0,
+      "features": [
+        0.4589, 0.6456, 0.8944, 0.7712, 0.3742, 0.1526, 0.5984, 0.4525, 0.6803, 0.1978, 0.4324, 0.8537, 0.07172,
+        0.05708, 0.9674, 0.5824, 0.1032, 0.6956, 0.8417, 0.8828, 0.2051, 0.9687, 0.3281, 0.685, 0.9925
+      ],
+      "camera_prob": 0.41,
+      "judged": "unsure",
+      "reasons": ["올림과 내림이 비슷함"],
+      "csi_available": true,
+      "measurements": []
+    },
+    {
+      "device_id": 1,
+      "band": "5",
+      "channel": 149,
+      "oui": "02:00:00",
+      "mac_hash": "979ba835b5c1a019",
+      "pps": 3.5,
+      "features": [
+        0.7482, 0.1743, 0.8783, 0.6921, 0.1889, 0.6952, 0.6092, 0.8938, 0.627, 0.5845, 0.3619, 0.01692, 0.8341,
+        0.8912, 0.1472, 0.9904, 0.9365, 0.05208, 0.6139, 0.9552, 0.7969, 0.3163, 0.3397, 0.3513, 0.4907
+      ],
+      "camera_prob": 0.05,
+      "judged": "other",
+      "reasons": ["내림 위주"],
+      "csi_available": true,
+      "measurements": []
+    }
+  ],
+  "estimates": [
+    {
+      "device_id": 2,
+      "x": 2.81,
+      "y": 3.78,
+      "z": -0.38,
+      "azimuth": 55.8,
+      "elevation": -3.8,
+      "from_spot": 1,
+      "zone": {"min": [1.21, 2.18, -1.1], "max": [4.36, 5.37, 0.97]},
+      "map_spread_m": 0.9,
+      "confidence": "low",
+      "suspect_desks": [
+        {"x": 3.24, "y": 3.67, "z": -0.38},
+        {"x": 2.36, "y": 3.48, "z": -0.38},
+        {"x": 3.08, "y": 4.45, "z": -0.38},
+        {"x": 2.19, "y": 4.26, "z": -0.38},
+        {"x": 3.41, "y": 2.88, "z": -0.38},
+        {"x": 2.53, "y": 2.7, "z": -0.38},
+        {"x": 1.48, "y": 3.29, "z": -0.38},
+        {"x": 2.91, "y": 5.23, "z": -0.38}
+      ],
+      "method_ver": "0.1.0-fake"
+    }
+  ],
+  "finish": {"status": "done", "ended_at": 1797934140000}
+}

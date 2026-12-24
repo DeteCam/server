@@ -1,0 +1,70 @@
+name: server-tests
+# 백엔드와 웹을 시험하고, 명령 하나로 켜지는지와 같은 점검을 다시 올려도 1건인지 본다
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: 진짜 PostgreSQL 16에 붙여 시험
+        run: sh mvnw -B verify
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: api_schema.ts가 openapi.json과 맞는지
+        run: npm run generate && git diff --exit-code src/api_schema.ts
+      - run: npm test
+      - run: npm run build
+
+  together:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 켜고 가짜 점검 세 건 올리기
+        run: |
+          cp .env.example .env
+          docker compose up --build --detach --wait
+          docker compose run --rm fake_inspections | tee first.txt
+          grep '점검: 3건' first.txt
+      - name: 개인정보 검사가 일부러 넣은 보기를 잡아내는지, 올린 점검에는 없는지
+        run: |
+          docker compose run --rm check_privacy sh /privacy_check/test_check_privacy.sh
+          docker compose run --rm check_privacy
+      - name: 껐다 켜서 다시 올려도 세 건인지
+        run: |
+          docker compose down
+          docker compose up --detach --wait
+          docker compose run --rm fake_inspections | tee second.txt
+          grep '점검: 3건' second.txt
+      - name: 실패했을 때 서버의 기록
+        if: failure()
+        run: docker compose logs

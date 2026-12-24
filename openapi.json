@@ -1,0 +1,1601 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "description" : "필드의 이름과 단위는 앱 ↔ 수신기 API 필드 문서와 같다. 길이는 m, 각도는 도(°)다.",
+    "title" : "DeteCam 서버 API",
+    "version" : "1"
+  },
+  "servers" : [ {
+    "url" : "/"
+  } ],
+  "security" : [ {
+    "token" : [ ]
+  } ],
+  "paths" : {
+    "/api/v1/auth/login" : {
+      "post" : {
+        "description" : "받은 access_token을 다른 요청의 Authorization: Bearer 뒤에 붙인다.",
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoginResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "요청이 잘못됨(bad_request)"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "로그인이 필요함(unauthorized)"
+          }
+        },
+        "security" : [ ],
+        "summary" : "로그인",
+        "tags" : [ "로그인" ]
+      }
+    },
+    "/api/v1/inspections" : {
+      "get" : {
+        "description" : "점검자는 자기 점검만, 관리자는 모두 본다. 최근 점검이 먼저다.",
+        "operationId" : "listInspections",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "room_id",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/InspectionSummary"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "요청이 잘못됨(bad_request)"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "로그인이 필요함(unauthorized)"
+          }
+        },
+        "summary" : "점검 목록",
+        "tags" : [ "점검" ]
+      },
+      "post" : {
+        "description" : "같은 번호로 다시 보내면 새로 만들지 않고, 처음 만든 점검을 그대로 둔다.",
+        "operationId" : "createInspection",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewInspection"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InspectionId"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "요청이 잘못됨(bad_request)"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "로그인이 필요함(unauthorized)"
+          }
+        },
+        "summary" : "점검 만들기",
+        "tags" : [ "점검" ]
+      }
+    },
+    "/api/v1/inspections/{id}" : {
+      "get" : {
+        "description" : "올린 자리, 관측 기기, 추정을 함께 준다. 방 윤곽은 outline으로 따로 받는다.",
+        "operationId" : "getInspection",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InspectionDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "요청이 잘못됨(bad_request)"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "로그인이 필요함(unauthorized)"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "다른 사람의 점검(forbidden)"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "없음(not_found)"
+          }
+        },
+        "summary" : "점검 조회",
+        "tags" : [ "점검" ]
+      },
+      "put" : {
+        "operationId" : "finishInspection",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Finish"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "요청이 잘못됨(bad_request)"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "로그인이 필요함(unauthorized)"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "다른 사람의 점검(forbidden)"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "없음(not_found)"
+          }
+        },
+        "summary" : "점검 마치기",
+        "tags" : [ "점검" ]
+      }
+    },
+    "/api/v1/inspections/{id}/estimates" : {
+      "post" : {
+        "description" : "device_id가 같은 추정은 새 값으로 바꾼다. 그 기기를 먼저 올려야 한다.",
+        "operationId" : "saveEstimates",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Estimates"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "요청이 잘못됨(bad_request)"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "로그인이 필요함(unauthorized)"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "다른 사람의 점검(forbidden)"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "없음(not_found)"
+          }
+        },
+        "summary" : "추정 올리기",
+        "tags" : [ "점검" ]
+      }
+    },
+    "/api/v1/inspections/{id}/observations" : {
+      "post" : {
+        "description" : "device_id가 같은 기기는 새 값으로 바꾼다. measurements가 가리키는 자리를 먼저 올려야 한다.",
+        "operationId" : "saveObservations",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Observations"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "요청이 잘못됨(bad_request)"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "로그인이 필요함(unauthorized)"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "다른 사람의 점검(forbidden)"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "없음(not_found)"
+          }
+        },
+        "summary" : "관측 기기 올리기",
+        "tags" : [ "점검" ]
+      }
+    },
+    "/api/v1/inspections/{id}/outline" : {
+      "get" : {
+        "operationId" : "getOutline",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Outline"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "요청이 잘못됨(bad_request)"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "로그인이 필요함(unauthorized)"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "다른 사람의 점검(forbidden)"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "없음(not_found)"
+          }
+        },
+        "summary" : "방 윤곽 받기",
+        "tags" : [ "점검" ]
+      },
+      "put" : {
+        "description" : "책상 후보 desks가 있으면 거절한다.",
+        "operationId" : "saveOutline",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Outline"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "요청이 잘못됨(bad_request)"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "로그인이 필요함(unauthorized)"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "다른 사람의 점검(forbidden)"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "없음(not_found)"
+          }
+        },
+        "summary" : "방 윤곽 올리기",
+        "tags" : [ "점검" ]
+      }
+    },
+    "/api/v1/inspections/{id}/spots" : {
+      "post" : {
+        "description" : "seq가 같은 자리는 새 값으로 바꾼다.",
+        "operationId" : "saveSpots",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Spots"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "요청이 잘못됨(bad_request)"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "로그인이 필요함(unauthorized)"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "다른 사람의 점검(forbidden)"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "없음(not_found)"
+          }
+        },
+        "summary" : "자리 올리기",
+        "tags" : [ "점검" ]
+      }
+    },
+    "/api/v1/rooms" : {
+      "get" : {
+        "operationId" : "listRooms",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Room"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "요청이 잘못됨(bad_request)"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "로그인이 필요함(unauthorized)"
+          }
+        },
+        "summary" : "방 목록",
+        "tags" : [ "방" ]
+      },
+      "post" : {
+        "description" : "이름, 공간 종류, 크기가 모두 같은 방이 있으면 새로 만들지 않고 그 방을 준다.",
+        "operationId" : "createRoom",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewRoom"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Room"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "요청이 잘못됨(bad_request)"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description" : "로그인이 필요함(unauthorized)"
+          }
+        },
+        "summary" : "방 만들기",
+        "tags" : [ "방" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "Calibration" : {
+        "properties" : {
+          "band" : {
+            "type" : "string",
+            "pattern" : "2\\.4|5"
+          },
+          "channels" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32",
+              "minimum" : 0
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          },
+          "sha256" : {
+            "type" : "string",
+            "maxLength" : 64,
+            "minLength" : 0,
+            "pattern" : "(?s)(?!.*([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}).*"
+          },
+          "surface" : {
+            "type" : "string",
+            "enum" : [ "dielectric", "metal" ]
+          },
+          "version" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 0,
+            "pattern" : "(?s)(?!.*([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}).*"
+          }
+        },
+        "required" : [ "band", "channels", "sha256", "surface", "version" ]
+      },
+      "ErrorBody" : {
+        "properties" : {
+          "error" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "error", "message" ]
+      },
+      "Estimate" : {
+        "properties" : {
+          "azimuth" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 360,
+            "minimum" : -360
+          },
+          "confidence" : {
+            "type" : "string",
+            "enum" : [ "high", "low" ]
+          },
+          "confirmed" : {
+            "type" : "string",
+            "enum" : [ "found", "not_found", "unknown" ]
+          },
+          "device_id" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "elevation" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 90,
+            "minimum" : -90
+          },
+          "found_xyz" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number",
+              "format" : "double",
+              "maximum" : 1000,
+              "minimum" : -1000
+            },
+            "maxItems" : 3,
+            "minItems" : 3
+          },
+          "from_spot" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "map_spread_m" : {
+            "type" : "number",
+            "format" : "double",
+            "minimum" : 0
+          },
+          "method_ver" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 0,
+            "pattern" : "(?s)(?!.*([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}).*"
+          },
+          "note" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "(?s)(?!.*([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}).*"
+          },
+          "suspect_desks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Point"
+            },
+            "maxItems" : 8,
+            "minItems" : 0
+          },
+          "x" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 1000,
+            "minimum" : -1000
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 1000,
+            "minimum" : -1000
+          },
+          "z" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 1000,
+            "minimum" : -1000
+          },
+          "zone" : {
+            "$ref" : "#/components/schemas/Zone"
+          }
+        },
+        "required" : [ "azimuth", "confidence", "device_id", "elevation", "from_spot", "map_spread_m", "method_ver", "suspect_desks", "x", "y", "z", "zone" ]
+      },
+      "Estimates" : {
+        "properties" : {
+          "estimates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Estimate"
+            },
+            "maxItems" : 1000,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "estimates" ]
+      },
+      "Finish" : {
+        "properties" : {
+          "ended_at" : {
+            "type" : "integer",
+            "format" : "int64",
+            "minimum" : 0
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "open", "done", "aborted" ]
+          }
+        },
+        "required" : [ "ended_at", "status" ]
+      },
+      "Firmware" : {
+        "properties" : {
+          "daemon" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 0,
+            "pattern" : "(?s)(?!.*([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}).*"
+          },
+          "pico" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 0,
+            "pattern" : "(?s)(?!.*([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}).*"
+          }
+        },
+        "required" : [ "daemon" ]
+      },
+      "InspectionDetail" : {
+        "properties" : {
+          "bands" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "calibration" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Calibration"
+            }
+          },
+          "ended_at" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "estimates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Estimate"
+            }
+          },
+          "has_outline" : {
+            "type" : "boolean"
+          },
+          "inspection_id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "model" : {
+            "$ref" : "#/components/schemas/ModelVersion"
+          },
+          "observations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Observation"
+            }
+          },
+          "phone_time_ms" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "receiver" : {
+            "$ref" : "#/components/schemas/Receiver"
+          },
+          "room" : {
+            "$ref" : "#/components/schemas/Room"
+          },
+          "spots" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Spot"
+            }
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "open", "done", "aborted" ]
+          },
+          "user" : {
+            "$ref" : "#/components/schemas/Inspector"
+          }
+        },
+        "required" : [ "bands", "calibration", "estimates", "has_outline", "inspection_id", "observations", "phone_time_ms", "receiver", "room", "spots", "status", "user" ]
+      },
+      "InspectionId" : {
+        "properties" : {
+          "inspection_id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "inspection_id" ]
+      },
+      "InspectionSummary" : {
+        "properties" : {
+          "bands" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "camera_count" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ended_at" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "inspection_id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "phone_time_ms" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "room" : {
+            "$ref" : "#/components/schemas/Room"
+          },
+          "serial" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "open", "done", "aborted" ]
+          },
+          "user" : {
+            "$ref" : "#/components/schemas/Inspector"
+          }
+        },
+        "required" : [ "bands", "camera_count", "inspection_id", "phone_time_ms", "room", "serial", "status", "user" ]
+      },
+      "Inspector" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "email", "id" ]
+      },
+      "LoginRequest" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "password" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "password" ]
+      },
+      "LoginResponse" : {
+        "properties" : {
+          "access_token" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "expires_in" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "admin", "inspector" ]
+          }
+        },
+        "required" : [ "access_token", "email", "expires_in", "role" ]
+      },
+      "Measurement" : {
+        "properties" : {
+          "confidence" : {
+            "type" : "string",
+            "enum" : [ "high", "low" ]
+          },
+          "device_id" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "fail_reason" : {
+            "type" : "string",
+            "enum" : [ "no_signal", "few_packets", "head_stuck", "undervoltage", "compute", "internal" ]
+          },
+          "map_spread_deg" : {
+            "type" : "number",
+            "format" : "double",
+            "minimum" : 0
+          },
+          "measure_id" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "spot" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "state" : {
+            "type" : "string",
+            "enum" : [ "done", "failed" ]
+          }
+        },
+        "required" : [ "device_id", "measure_id", "spot", "state" ]
+      },
+      "ModelVersion" : {
+        "properties" : {
+          "sha256" : {
+            "type" : "string",
+            "maxLength" : 64,
+            "minLength" : 0,
+            "pattern" : "(?s)(?!.*([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}).*"
+          },
+          "version" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 0,
+            "pattern" : "(?s)(?!.*([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}).*"
+          }
+        },
+        "required" : [ "sha256", "version" ]
+      },
+      "NewInspection" : {
+        "properties" : {
+          "calibration" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Calibration"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          },
+          "firmware" : {
+            "$ref" : "#/components/schemas/Firmware"
+          },
+          "inspection_id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "model" : {
+            "$ref" : "#/components/schemas/ModelVersion"
+          },
+          "phone_time_ms" : {
+            "type" : "integer",
+            "format" : "int64",
+            "minimum" : 0
+          },
+          "room_id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "serial" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 0,
+            "pattern" : "(?s)(?!.*([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}).*"
+          }
+        },
+        "required" : [ "calibration", "firmware", "inspection_id", "phone_time_ms", "room_id", "serial" ]
+      },
+      "NewRoom" : {
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "(?s)(?!.*([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}).*"
+          },
+          "size" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number",
+              "format" : "double",
+              "maximum" : 100,
+              "minimum" : 0
+            },
+            "maxItems" : 3,
+            "minItems" : 3
+          },
+          "space" : {
+            "type" : "string",
+            "enum" : [ "exam", "lodging", "toilet", "changing", "bath" ]
+          }
+        },
+        "required" : [ "name", "size", "space" ]
+      },
+      "Observation" : {
+        "properties" : {
+          "band" : {
+            "type" : "string",
+            "pattern" : "2\\.4|5"
+          },
+          "camera_prob" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 1,
+            "minimum" : 0
+          },
+          "channel" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "csi_available" : {
+            "type" : "boolean"
+          },
+          "device_id" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "features" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number",
+              "format" : "double"
+            },
+            "maxItems" : 25,
+            "minItems" : 1
+          },
+          "judged" : {
+            "type" : "string",
+            "enum" : [ "camera", "unsure", "other" ]
+          },
+          "mac_hash" : {
+            "type" : "string",
+            "pattern" : "[0-9a-f]{16}"
+          },
+          "measurements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Measurement"
+            },
+            "maxItems" : 1000,
+            "minItems" : 0
+          },
+          "oui" : {
+            "type" : "string",
+            "pattern" : "[0-9a-f]{2}(:[0-9a-f]{2}){2}"
+          },
+          "pps" : {
+            "type" : "number",
+            "format" : "double",
+            "minimum" : 0
+          },
+          "reasons" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 200,
+              "minLength" : 0,
+              "pattern" : "(?s)(?!.*([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}).*"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "band", "camera_prob", "channel", "csi_available", "device_id", "features", "judged", "mac_hash", "measurements", "oui", "pps", "reasons" ]
+      },
+      "Observations" : {
+        "properties" : {
+          "observations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Observation"
+            },
+            "maxItems" : 1000,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "observations" ]
+      },
+      "Outline" : {
+        "properties" : {
+          "furniture_tops" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Polygon"
+            },
+            "maxItems" : 2000,
+            "minItems" : 0
+          },
+          "obstacles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Polygon"
+            },
+            "maxItems" : 2000,
+            "minItems" : 0
+          },
+          "planes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Plane"
+            },
+            "maxItems" : 2000,
+            "minItems" : 0
+          },
+          "wall_spots" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WallSpot"
+            },
+            "maxItems" : 2000,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "planes" ]
+      },
+      "Plane" : {
+        "properties" : {
+          "normal" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number",
+              "format" : "double",
+              "maximum" : 1,
+              "minimum" : -1
+            },
+            "maxItems" : 3,
+            "minItems" : 3
+          },
+          "point" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number",
+              "format" : "double",
+              "maximum" : 1000,
+              "minimum" : -1000
+            },
+            "maxItems" : 3,
+            "minItems" : 3
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "wall", "ceiling", "floor" ]
+          }
+        },
+        "required" : [ "normal", "point", "type" ]
+      },
+      "Point" : {
+        "properties" : {
+          "x" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 1000,
+            "minimum" : -1000
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 1000,
+            "minimum" : -1000
+          },
+          "z" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 1000,
+            "minimum" : -1000
+          }
+        },
+        "required" : [ "x", "y", "z" ]
+      },
+      "Polygon" : {
+        "properties" : {
+          "points" : {
+            "type" : "array",
+            "items" : {
+              "type" : "array",
+              "items" : {
+                "type" : "number",
+                "format" : "double"
+              },
+              "maxItems" : 3,
+              "minItems" : 3
+            },
+            "maxItems" : 2000,
+            "minItems" : 3
+          }
+        },
+        "required" : [ "points" ]
+      },
+      "PoseError" : {
+        "properties" : {
+          "tilt" : {
+            "type" : "number",
+            "format" : "double",
+            "minimum" : 0
+          },
+          "xy" : {
+            "type" : "number",
+            "format" : "double",
+            "minimum" : 0
+          },
+          "yaw" : {
+            "type" : "number",
+            "format" : "double",
+            "minimum" : 0
+          },
+          "z" : {
+            "type" : "number",
+            "format" : "double",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "tilt", "xy", "yaw", "z" ]
+      },
+      "Receiver" : {
+        "properties" : {
+          "firmware" : {
+            "$ref" : "#/components/schemas/Firmware"
+          },
+          "hw_rev" : {
+            "type" : "string"
+          },
+          "serial" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "firmware", "serial" ]
+      },
+      "Room" : {
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "size" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number",
+              "format" : "double"
+            }
+          },
+          "space" : {
+            "type" : "string",
+            "enum" : [ "exam", "lodging", "toilet", "changing", "bath" ]
+          }
+        },
+        "required" : [ "id", "name", "size", "space" ]
+      },
+      "Spot" : {
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "furniture", "wall_mount" ]
+          },
+          "pitch" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 90,
+            "minimum" : -90
+          },
+          "pose_error" : {
+            "$ref" : "#/components/schemas/PoseError"
+          },
+          "roll" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 90,
+            "minimum" : -90
+          },
+          "seq" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "surface" : {
+            "type" : "string",
+            "enum" : [ "dielectric", "metal" ]
+          },
+          "x" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 1000,
+            "minimum" : -1000
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 1000,
+            "minimum" : -1000
+          },
+          "yaw" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 360,
+            "minimum" : -360
+          },
+          "z" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 1000,
+            "minimum" : -1000
+          }
+        },
+        "required" : [ "kind", "pitch", "pose_error", "roll", "seq", "surface", "x", "y", "yaw", "z" ]
+      },
+      "Spots" : {
+        "properties" : {
+          "spots" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Spot"
+            },
+            "maxItems" : 1000,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "spots" ]
+      },
+      "WallSpot" : {
+        "properties" : {
+          "x" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 1000,
+            "minimum" : -1000
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 1000,
+            "minimum" : -1000
+          },
+          "yaw" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 360,
+            "minimum" : -360
+          },
+          "z" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 1000,
+            "minimum" : -1000
+          }
+        },
+        "required" : [ "x", "y", "yaw", "z" ]
+      },
+      "Zone" : {
+        "properties" : {
+          "max" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number",
+              "format" : "double",
+              "maximum" : 1000,
+              "minimum" : -1000
+            },
+            "maxItems" : 3,
+            "minItems" : 3
+          },
+          "min" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number",
+              "format" : "double",
+              "maximum" : 1000,
+              "minimum" : -1000
+            },
+            "maxItems" : 3,
+            "minItems" : 3
+          }
+        },
+        "required" : [ "max", "min" ]
+      }
+    },
+    "securitySchemes" : {
+      "token" : {
+        "bearerFormat" : "JWT",
+        "scheme" : "bearer",
+        "type" : "http"
+      }
+    }
+  }
+}

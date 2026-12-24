@@ -1,0 +1,13 @@
+# 비밀번호와 키
+.env
+
+# 만들어지는 것
+target/
+node_modules/
+dist/
+/backend/data/
+
+# 편집기
+.idea/
+*.iml
+.vscode/
